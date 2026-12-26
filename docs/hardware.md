@@ -7,8 +7,9 @@ directly from the KiCad board (`hw/clicker.kicad_pcb`) with `kicad-cli`.
 
 <model-viewer
   src="../assets/3d/clicker.glb"
-  alt="Interactive 3D model of the Clicker PCB with components"
+  alt="Interactive 3D model of the Clicker PCB wired to the MHP30 hotplate"
   camera-controls
+  camera-orbit="-25deg 58deg 100%"
   auto-rotate
   touch-action="pan-y"
   environment-image="neutral"
@@ -20,25 +21,24 @@ directly from the KiCad board (`hw/clicker.kicad_pcb`) with `kicad-cli`.
 </model-viewer>
 
 !!! note "About the model"
-    The board (green soldermask), copper/pads (gold) and the through-hole
-    components — resistors `R101`–`R104`, transistors `Q101`/`Q102` and header
-    `J101` — are shown. The ESP8266 module and the temperature module use custom
-    footprints with no 3D model assigned, so they appear as their footprint pads
-    without a body.
+    The board is shown fully assembled, with the **Wemos D1 mini** (ESP8266) plugged in
+    and the **Miniware MHP30** hotplate it controls wired to `J101`: button A, ground and button B.
+    The module models live in `hw/3d/` and are assigned to the custom
+    footprints, so they also appear in KiCad's own 3D viewer. They are generated
+    by [`tools/module_models.py`](https://github.com/nanolab-fcfm/temperature_sensor/blob/main/tools/module_models.py) in the Temperature Sensor repository, from the manufacturers' published layouts and KiCad's component
+    library. The D1 mini is drawn as the common version with a
+    shielded ESP-12F module on top and the USB-C port underneath, plugged into female sockets.
+    The MHP30 follows the dimensions in its manual and product photos. As on the lab's
+    unit, the metal grille at the back is removed and the button wires go in through that opening.
+    The USB-C cable that powers it is shown cut short.
 
-    KiCad's GLB export carries the **board** colours but drops the **component**
-    materials (they would otherwise render solid white), so component meshes are
-    recoloured in a small post-processing pass. To regenerate the model after a
-    board change (no system install needed — just Docker):
+    Regenerate the viewer file after a board change with KiCad 10 (which keeps the
+    component colours; `kicad-cli` is inside the KiCad application on macOS):
 
     ```bash
-    # 1) Export the board (with component geometry) to GLB
-    docker run --rm -e KICAD9_3DMODEL_DIR=/usr/share/kicad/3dmodels \
-      -v "$PWD":/work -w /work kicad/kicad:9.0 bash -lc \
-      'apt-get update -qq && apt-get install -y --no-install-recommends kicad-packages3d >/dev/null && \
-       kicad-cli pcb export glb -f --include-tracks --include-zones \
-         -o docs/assets/3d/clicker.glb hw/clicker.kicad_pcb'
-    # 2) Recolour the (material-less) component meshes — see tools/recolor_glb.py
+    kicad-cli pcb export glb -f --subst-models --include-tracks --include-zones \
+      -D KICAD9_3DMODEL_DIR=/path/to/kicad/3dmodels \
+      -o docs/assets/3d/clicker.glb hw/clicker.kicad_pcb
     ```
 
 ## PCB Design
